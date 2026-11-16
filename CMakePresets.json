@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Host · Debug (native)",
+      "description": "Native host build with debug info — local run/debug in VS Code (F5: desktop window; offscreen variant for headless/dev container).",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/default",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Host · Release (native)",
+      "description": "Native release build (same as the CI compile gate, plus qmllint).",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "rpi",
+      "displayName": "RPi 3B · arm64 cross (Debug)",
+      "description": "Cross-compile for the Pi. Needs ./sysroot (scripts/fetch-sysroot.sh), gcc-aarch64-linux-gnu and a host Qt6 for the build tools (QT_HOST_PATH is auto-detected by the toolchain file). Deploy with scripts/pi-deploy.sh, debug via .vscode/launch.json.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/rpi",
+      "toolchainFile": "${sourceDir}/cmake/rpi-aarch64.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "default", "configurePreset": "default" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "rpi", "configurePreset": "rpi" }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "displayName": "Host · Debug tests",
+      "configurePreset": "default",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "release",
+      "displayName": "Host · Release tests",
+      "configurePreset": "release",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Git commit-msg hook: enforces the commit style "<topic>: <description>".
+# Enable once per clone with: git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/pre-commit.sh" commit-msg "$1"

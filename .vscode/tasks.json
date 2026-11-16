@@ -1,0 +1,256 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "cmake: configure (default)",
+      "type": "shell",
+      "command": "cmake --preset default && cp -f build/default/compile_commands.json compile_commands.json",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "cmake: build (default)",
+      "type": "shell",
+      "command": "cmake --build --preset default",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["cmake: configure (default)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "cmake: configure (rpi cross)",
+      "type": "shell",
+      "command": "cmake --preset rpi && cp -f build/rpi/compile_commands.json compile_commands.json",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "cmake: build (rpi cross)",
+      "type": "shell",
+      "command": "cmake --build --preset rpi",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["cmake: configure (rpi cross)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "test: ctest (default)",
+      "type": "shell",
+      "command": "ctest --preset default --output-on-failure",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["cmake: build (default)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "run: host (desktop window)",
+      "type": "shell",
+      "command": "./build/default/app/alarm-clock",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["cmake: build (default)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "run: host (offscreen — headless / dev container)",
+      "type": "shell",
+      "command": "QT_QPA_PLATFORM=offscreen ./build/default/app/alarm-clock",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["cmake: build (default)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "lint: qmllint",
+      "type": "shell",
+      "command": "qmllint app/qml/*.qml",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": {
+        "owner": "qmllint",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(Info|Warning|Error|Critical):\\s+(.+\\.qml):(\\d+):(\\d+):\\s*(.+)$",
+          "severity": 1,
+          "file": 2,
+          "line": 3,
+          "column": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "lint: clang-format (dry-run)",
+      "type": "shell",
+      "command": "clang-format --dry-run --Werror app/src/*.cpp app/src/*.hpp tests/*.cpp",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "lint: all",
+      "type": "shell",
+      "command": "echo 'lint: all = qmllint + clang-format dry-run'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["lint: qmllint", "lint: clang-format (dry-run)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "format: clang-format",
+      "type": "shell",
+      "command": "clang-format -i app/src/*.cpp app/src/*.hpp tests/*.cpp",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "format: qmlformat",
+      "type": "shell",
+      "command": "qmlformat -i app/qml/*.qml",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: setup dev packages (once)",
+      "type": "shell",
+      "command": "./scripts/pi-setup-dev.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "pi: fetch sysroot (once / after Pi apt upgrades)",
+      "type": "shell",
+      "command": "./scripts/fetch-sysroot.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: deploy cross build",
+      "type": "shell",
+      "command": "./scripts/pi-deploy.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: build on device",
+      "type": "shell",
+      "command": "./scripts/pi-build.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "pi: gdbserver start",
+      "type": "shell",
+      "command": "./scripts/pi-gdbserver.sh start --stop-kiosk",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: gdbserver start (qml debug on)",
+      "type": "shell",
+      "command": "./scripts/pi-gdbserver.sh start --qml --stop-kiosk",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: gdbserver stop",
+      "type": "shell",
+      "command": "./scripts/pi-gdbserver.sh stop",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: gdbserver log",
+      "type": "shell",
+      "command": "./scripts/pi-gdbserver.sh log",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: deploy + gdbserver (qml on)",
+      "type": "shell",
+      "command": "echo 'deploy cross build, then start gdbserver with QML debug port'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["pi: deploy cross build", "pi: gdbserver start (qml debug on)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: tunnel + deploy + gdbserver (qml on)",
+      "type": "shell",
+      "command": "echo 'ssh tunnel, deploy cross build, start gdbserver — attach via 127.0.0.1'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["pi: qml tunnel start", "pi: deploy cross build", "pi: gdbserver start (qml debug on)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: build on device + gdbserver",
+      "type": "shell",
+      "command": "echo 'build natively on the Pi, then start gdbserver'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["pi: build on device", "pi: gdbserver start (qml debug on)"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: run app on display",
+      "type": "shell",
+      "command": "./scripts/pi-run.sh --stop-kiosk",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "pi: run app detached with qml debug",
+      "type": "shell",
+      "command": "./scripts/pi-run.sh --detach --qml --block --stop-kiosk",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: stop app",
+      "type": "shell",
+      "command": "./scripts/pi-run.sh --kill",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: kiosk stop",
+      "type": "shell",
+      "command": "./scripts/pi-kiosk.sh stop",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: kiosk start",
+      "type": "shell",
+      "command": "./scripts/pi-kiosk.sh start",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: kiosk status",
+      "type": "shell",
+      "command": "./scripts/pi-kiosk.sh status",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: qml tunnel start",
+      "type": "shell",
+      "command": "./scripts/pi-tunnel.sh start",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi: qml tunnel stop",
+      "type": "shell",
+      "command": "./scripts/pi-tunnel.sh stop",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

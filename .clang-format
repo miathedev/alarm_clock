@@ -1,0 +1,33 @@
+# C++ code style for the alarm-clock app - the Qt coding style, spelled out
+# explicitly (the built-in "BasedOnStyle: Qt" was removed in clang-format >= 21,
+# so this works on older clang-format releases AND on current clang-format):
+#   4 spaces, no tabs, 100 col, right pointer alignment (Type *p), Allman braces for
+#   functions/classes/namespaces, attached braces for control statements.
+# Enforced by: xaver.clang-format (format on save) + task "lint: clang-format (dry-run)".
+---
+BasedOnStyle: LLVM
+Standard: c++17
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+AccessModifierOffset: -4
+PointerAlignment: Right
+DerivePointerAlignment: false
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterNamespace: true
+  AfterClass: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterEnum: true
+  AfterFunction: true
+  AfterControlStatement: Never
+  BeforeCatch: false
+  BeforeElse: false
+  IndentBraces: false
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false

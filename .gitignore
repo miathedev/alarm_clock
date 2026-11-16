@@ -1,0 +1,39 @@
+# Build output
+build/
+cmake-build-*/
+
+# pi-gen appliance build (large workdir + image artifacts)
+pi-gen-work/
+*.img
+*.img.xz
+
+# Runtime data on the Pi
+data/
+
+# Editors / OS
+.idea/
+*.swp
+.DS_Store
+# VS Code: the shared config (.vscode/*.json) IS committed - only local state is ignored
+*.code-workspace
+*.code-workspace.user
+.vscode/local/
+compile_commands.json
+
+# Cross-compile sysroot fetched from the Pi (scripts/fetch-sysroot.sh)
+sysroot/
+
+# Stray artifacts
+*.zip
+core
+core.*
+
+# Local config
+.env
+
+# Local agent notes
+AGENTS.md
+CLAUDE.md
+
+# Local tools (gitleaks auto-install by pre-commit.sh)
+/.bin/

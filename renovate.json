@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Berlin",
+  "labels": ["dependencies"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "gitleaks version of the pre-commit auto-install",
+      "managerFilePatterns": ["/^pre-commit\\.sh$/"],
+      "matchStrings": ["GITLEAKS_VERSION=\"(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "gitleaks/gitleaks",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "pinned pi-gen commit of the image build",
+      "managerFilePatterns": ["/^image/build-image\\.sh$/"],
+      "matchStrings": [
+        "PI_GEN_REF=\"(?<currentValue>[A-Za-z0-9._-]+)\".*\\nPI_GEN_SHA=\"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "depNameTemplate": "https://github.com/RPi-Distro/pi-gen.git",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Debian base image follows the release name, no major jumps without review",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["debian"],
+      "separateMajorMinor": true
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Export the final appliance image (stage-clock is the last stage, so this
+# rootfs already contains stage0-2 + stage-clock). stage2's own export is
+# disabled via SKIP_IMAGES (set in build-image.sh) to avoid a second image.
+IMG_SUFFIX=""

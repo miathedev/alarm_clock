@@ -1,0 +1,138 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Host: run & debug (desktop window)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/default/app/alarm-clock",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "cmake: build (default)",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Source search path", "text": "directory ${workspaceFolder}/app/src", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Host: run & debug (desktop window, 50 % scale)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/default/app/alarm-clock",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        { "name": "QT_SCALE_FACTOR", "value": "0.5" }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "cmake: build (default)",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Source search path", "text": "directory ${workspaceFolder}/app/src", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Host: run & debug (offscreen — headless / dev container)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/default/app/alarm-clock",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        { "name": "QT_QPA_PLATFORM", "value": "offscreen" }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "cmake: build (default)",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Source search path", "text": "directory ${workspaceFolder}/app/src", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Pi: attach C++ (gdbserver, auto deploy+start)",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "${workspaceFolder}/build/rpi/app/alarm-clock",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerServerAddress": "${config:alarmclock.piHost}:${config:alarmclock.gdbserverPort}",
+      "preLaunchTask": "pi: deploy + gdbserver (qml on)",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Source search path (cross build embeds host paths)", "text": "directory ${workspaceFolder}/app/src", "ignoreFailures": true }
+      ],
+      "sourceFileMap": {
+        "${config:alarmclock.piAppDir}/app": "${workspaceFolder}/app"
+      }
+    },
+    {
+      "name": "Pi: attach C++ (on-device build)",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "${workspaceFolder}/build/pi-device/alarm-clock",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerServerAddress": "${config:alarmclock.piHost}:${config:alarmclock.gdbserverPort}",
+      "preLaunchTask": "pi: build on device + gdbserver",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ],
+      "sourceFileMap": {
+        "${config:alarmclock.piAppDir}/app": "${workspaceFolder}/app"
+      }
+    },
+    {
+      "name": "Pi: attach C++ (via ssh tunnel)",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "${workspaceFolder}/build/rpi/app/alarm-clock",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerServerAddress": "127.0.0.1:${config:alarmclock.gdbserverPort}",
+      "preLaunchTask": "pi: tunnel + deploy + gdbserver (qml on)",
+      "setupCommands": [
+        { "description": "Enable gdb pretty printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Source search path (cross build embeds host paths)", "text": "directory ${workspaceFolder}/app/src", "ignoreFailures": true }
+      ],
+      "sourceFileMap": {
+        "${config:alarmclock.piAppDir}/app": "${workspaceFolder}/app"
+      }
+    },
+    {
+      "name": "Pi: attach QML (app started by task)",
+      "type": "qml",
+      "request": "attach",
+      "host": "${config:alarmclock.piHost}",
+      "port": "${config:alarmclock.qmlDebugPort}",
+      "preLaunchTask": "pi: run app detached with qml debug"
+    },
+    {
+      "name": "Pi: attach QML (via ssh tunnel)",
+      "type": "qml",
+      "request": "attach",
+      "host": "127.0.0.1",
+      "port": "${config:alarmclock.qmlDebugPort}",
+      "preLaunchTask": "pi: qml tunnel start"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Pi: C++ + QML (gdbserver + qmljsdebugger)",
+      "configurations": [
+        "Pi: attach C++ (gdbserver, auto deploy+start)",
+        "Pi: attach QML (via ssh tunnel)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

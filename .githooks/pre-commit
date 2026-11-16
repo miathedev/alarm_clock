@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: delegates to pre-commit.sh in the repo root.
+# Enable once per clone with: git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/pre-commit.sh" "$@"

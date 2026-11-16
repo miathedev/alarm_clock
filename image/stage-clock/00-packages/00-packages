@@ -1,0 +1,8 @@
+# 00-packages: Extra apt packages installed by the pi-gen clock stage.
+docker.io
+# trixie dropped the pigpio daemon, lgpio is the successor (for piezo tones)
+python3-rpi-lgpio
+evtest
+jq
+curl
+alsa-utils

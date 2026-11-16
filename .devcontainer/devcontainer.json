@@ -1,0 +1,28 @@
+{
+  "name": "alarm-clock (Qt6 dev, trixie)",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cpptools-themes",
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "xaver.clang-format",
+        "editorconfig.editorconfig",
+        "theqtcompany.qt-qml",
+        "theqtcompany.qt-cpp"
+      ]
+    }
+  },
+  "postCreateCommand": "cmake --preset default && cp -f build/default/compile_commands.json compile_commands.json",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "QT_QPA_PLATFORM": "offscreen"
+  },
+  "runArgs": ["--network", "host"]
+}

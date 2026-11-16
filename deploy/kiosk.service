@@ -1,0 +1,51 @@
+# /etc/systemd/system/kiosk.service
+#
+# Runs the alarm-clock container fullscreen on the DSI display.
+# Installed by the pi-gen stage (image/stage-clock/01-config/00-run.sh)
+# or manually: sudo cp deploy/kiosk.service /etc/systemd/system/ && systemctl enable --now kiosk
+#
+# QT_QPA_EGLFS_PHYSICAL_*: 480 px at 96 dpi = 127 mm, 1920 px at 96 dpi =
+# 508 mm -> devicePixelRatio = 1 on the panel, so the QML layout's logical
+# 480x1920 is pixel-identical to the hardware. The image pins the DSI mode
+# to 480x1920 via
+# kernel cmdline (video=DSI-1:480x1920@60), so the EGLFS window - hard-bound
+# to 480x1920 in Main.qml - matches the hardware exactly.
+
+[Unit]
+Description=Alarm Clock kiosk container (Qt6/EGLFS on DSI)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+# Best-effort pull, ignore failure so an offline boot with a local image works.
+ExecStartPre=-/usr/bin/docker pull alarm-clock:latest
+# Panel backlight: /sys/class/backlight/<dev> is a symlink into /sys/devices,
+# which Docker mounts read-only - bind the REAL device directory read-write
+# (resolved at start, written to an env file, fallback = the class directory).
+Environment=BACKLIGHT_SYSFS=/sys/class/backlight
+EnvironmentFile=-/run/alarm-clock-backlight.env
+ExecStartPre=-/bin/sh -c 'd=$$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); [ -z "$$d" ] || echo "BACKLIGHT_SYSFS=$$(readlink -f "$$d")" > /run/alarm-clock-backlight.env'
+ExecStart=/usr/bin/docker run --rm --name alarm-clock \
+    --network host \
+    -e QT_QPA_PLATFORM=eglfs \
+    -e QT_QPA_EGLFS_HIDECURSOR=1 \
+    -e QT_QPA_EGLFS_PHYSICAL_WIDTH=127 \
+    -e QT_QPA_EGLFS_PHYSICAL_HEIGHT=508 \
+    -e TZ=Europe/Berlin \
+    -e ALARMCLOCK_SHOT_DIR \
+    --device /dev/dri \
+    --device /dev/input \
+    --device /dev/snd \
+    -v /opt/alarm-clock/data:/data \
+    -v /run/systemd/timesync:/run/systemd/timesync:ro \
+    -v /run/udev:/run/udev:ro \
+    -v ${BACKLIGHT_SYSFS}:${BACKLIGHT_SYSFS}:rw \
+    alarm-clock:latest
+ExecStop=-/usr/bin/docker stop alarm-clock
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

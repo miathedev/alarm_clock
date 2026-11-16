@@ -1,0 +1,19 @@
+# build-deps.txt: Debian trixie packages to build, test and lint the app (one list for all environments).
+# Used by deploy/Dockerfile, .devcontainer/Dockerfile, .github/workflows/ci.yml and scripts/pi-setup-dev.sh.
+# Format: one package per line, lines starting with a hash are comments.
+build-essential
+cmake
+ninja-build
+qt6-base-dev
+qt6-declarative-dev
+qt6-declarative-dev-tools
+qt6-multimedia-dev
+qml6-module-qtqml
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qt-labs-folderlistmodel
+libgl1
+libegl1
+libgles2
+libgbm1
+libxkbcommon0
