@@ -11,6 +11,8 @@ Features: clock, alarms (any weekdays, own sound or built-in beep), weather
 sounds with timer, volume and brightness settings (day/night schedule, optional
 screen off at night), sleep mode. Widgets can be shown or hidden on the device.
 
+<p align="center"><img src="img/clock.JPG" alt="The finished alarm clock" width="320"></p>
+
 ## Parts list
 
 | Part | Notes |
@@ -21,7 +23,11 @@ screen off at night), sleep mode. Widgets can be shown or hidden on the device.
 | Small speaker, 4 ohm | connected to the amplifier |
 | microSD card, 16 GB or more | |
 | 5 V power supply, 2.5 A or more | |
+| 3D-printed case | see [Case](#case) |
 
+## Case
+
+The enclosure is 3D printed and can be found in [case/](case/)
 ## Quick start
 
 Desktop build (Debian trixie / Ubuntu 24.04+ with Qt 6.8 or newer):
