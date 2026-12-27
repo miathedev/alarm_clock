@@ -141,20 +141,22 @@ void TestQmlSettings::brightnessSettingsApply()
 
 /**
  * A touch on a button (a MouseArea above the full-screen touch catcher) must
- * still count as activity: after 1.2 s + 1.2 s with an idle timeout of 2 s the
- * screen is only awake if the touch in between reset the idle timer.
+ * still count as activity: after 1.6 s + 1.6 s with an idle timeout of 3 s the
+ * screen is only awake if the touch in between reset the idle timer (the
+ * margins are wide, a loaded CI or dev machine delays qWait).
  */
 void TestQmlSettings::touchOnButtonKeepsScreenAwake()
 {
     QmlTest::AppFixture app;
     QVERIFY(app.dir.isValid());
     app.layout.setWidgetVisible(QStringLiteral("rain"), true);
-    app.backlight.setIdleTimeoutSec(2);
+    app.backlight.setIdleTimeoutSec(3);
 
     auto *win = qobject_cast<QQuickWindow *>(app.load());
     QVERIFY(win);
     win->show();
     QVERIFY(QTest::qWaitForWindowExposed(win));
+    app.backlight.poke(); // idle clock starts now, not at setIdleTimeoutSec
     // The button row is made of Repeater delegates (not findable): hit the stop button
     // = third of four, 40 px above the card bottom.
     auto *rain = win->findChild<QQuickItem *>(QStringLiteral("rainWidget"));
@@ -162,12 +164,12 @@ void TestQmlSettings::touchOnButtonKeepsScreenAwake()
     const QPoint where =
         rain->mapToScene(QPointF(rain->width() * 0.62, rain->height() - 24 - 40)).toPoint();
 
-    QTest::qWait(1200);
+    QTest::qWait(1600);
     QVERIFY(app.backlight.screenOn());
     QTest::QTouchEventSequence touch = QTest::touchEvent(win, touchDevice());
     touch.press(0, where, win).commit();
     touch.release(0, where, win).commit();
-    QTest::qWait(1200);
+    QTest::qWait(1600);
     QVERIFY2(app.backlight.screenOn(), "the touch did not reset the idle timer");
     app.backlight.setIdleTimeoutSec(0);
     VERIFY_NO_QML_ERRORS();

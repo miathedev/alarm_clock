@@ -16,7 +16,6 @@ Rectangle {
     color: Theme.surface
     border.color: Theme.hairline
     border.width: 1
-    opacity: alarm.enabled ? 1.0 : 0.5
 
     Row {
         anchors.fill: parent
@@ -27,6 +26,7 @@ Rectangle {
             width: 110
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.s4
+            opacity: row.alarm.enabled ? 1.0 : 0.4 // dimmed while disarmed
             Text {
                 width: parent.width
                 height: 40
@@ -62,9 +62,10 @@ Rectangle {
 
         // Label + sound indicator.
         Column {
-            width: 86
+            width: 78
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.s4
+            opacity: row.alarm.enabled ? 1.0 : 0.4
             Text {
                 width: parent.width
                 height: 32
@@ -82,15 +83,35 @@ Rectangle {
             }
         }
 
-        // Row actions: arm/disarm, edit, delete (56 px hit area each).
+        // Row actions: arm/disarm switch, edit, delete (56 px hit area each).
         Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.s8
-            IconButton {
-                size: 56
-                glyph: row.alarm.enabled ? Theme.iCheck : Theme.iXmark
-                glyphColor: row.alarm.enabled ? Theme.positive : Theme.textMuted
-                onClicked: row.toggleRequested()
+            // Arm switch with a text state ("On"/"Off"), so a disarmed alarm
+            // is never mistaken for a status icon.
+            Item {
+                objectName: "alarmArmSwitch"
+                width: 64
+                height: 56
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Theme.s4
+                    ToggleSwitch {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        on: row.alarm.enabled
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: row.alarm.enabled ? qsTr("On") : qsTr("Off")
+                        color: row.alarm.enabled ? Theme.accent : Theme.textMuted
+                        font.pixelSize: Theme.typeMeta
+                        font.bold: true
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: row.toggleRequested()
+                }
             }
             IconButton {
                 size: 56
