@@ -21,6 +21,8 @@ Requires=docker.service
 Type=simple
 # Best-effort pull, ignore failure so an offline boot with a local image works.
 ExecStartPre=-/usr/bin/docker pull alarm-clock:latest
+# Make sure the default alarm sound folder exists (mounted below as /data/sounds).
+ExecStartPre=-/bin/mkdir -p /opt/alarm-clock/data/sounds
 # Panel backlight: /sys/class/backlight/<dev> is a symlink into /sys/devices,
 # which Docker mounts read-only - bind the REAL device directory read-write
 # (resolved at start, written to an env file, fallback = the class directory).

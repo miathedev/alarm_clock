@@ -79,7 +79,9 @@ apt-mark hold raspi-firmware 2>/dev/null || true
 # --------------------------------------------------------------------------
 # App directory + kiosk systemd unit.
 # --------------------------------------------------------------------------
-mkdir -p /opt/alarm-clock/data
+# data/sounds is the default alarm sound folder (AppConfig::soundFolder), so
+# ship it in the image. Without it the picker falls back to an empty location.
+mkdir -p /opt/alarm-clock/data/sounds
 
 # The unit file itself is installed by 00-run.sh (copied from deploy/kiosk.service).
 
