@@ -19,7 +19,7 @@ screen off at night), sleep mode. Widgets can be shown or hidden on the device.
 |------|-------|
 | Raspberry Pi 3 Model B | |
 | [Waveshare 8.8" DSI touch display A](https://www.waveshare.com/wiki/8.8-DSI-TOUCH-A) | 480x1920, capacitive touch, software backlight |
-| MAX98357A I2S amplifier board | BCLK -> GPIO18, LRCLK -> GPIO19, DIN -> GPIO21 |
+| MAX98357A I2S amplifier board | BCLK -> GPIO18, LRCLK -> GPIO19, DIN -> GPIO21, SD -> GPIO4 |
 | Small speaker, 4 ohm | connected to the amplifier |
 | microSD card, 16 GB or more | |
 | 5 V power supply, 2.5 A or more | |

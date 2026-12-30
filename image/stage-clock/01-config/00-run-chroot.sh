@@ -24,11 +24,14 @@ disable_overscan=1
 # deploy/kiosk.service). If your panel needs an explicit device name, set
 # ALARMCLOCK_BACKLIGHT_DEVICE=/sys/class/backlight/<name> in kiosk.service.
 # --- I2S DAC (MAX98357A on GPIO18-21) ---------------------------------------
-# Onboard audio off -> the DAC is the only ALSA card, hence the default
-# device for Qt Multimedia / SoundService.
+# Onboard audio off, so the DAC is the only ALSA card (default for Qt Multimedia).
+# sdmode-pin=4: amp SD_MODE on GPIO4. The driver gates the amp with the stream
+# (low = shutdown while idle), so no start/stop "plop" and the amp stays off when
+# idle. SD_MODE high selects left-channel mode, so a mono sink does the downmix
+# (see deploy/pulse.pa).
 dtparam=i2s=on
 dtparam=audio=off
-dtoverlay=max98357a
+dtoverlay=max98357a,sdmode-pin=4
 EOF
 
 # Pin the DSI panel mode to the native portrait resolution of the Waveshare
